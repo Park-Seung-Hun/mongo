@@ -10,7 +10,7 @@ import org.springframework.data.mongodb.repository.Query;
 import java.time.Instant;
 import java.util.List;
 
-public interface NoteDocumentRepository extends MongoRepository<Note, String> {
+public interface NoteDocumentRepository extends MongoRepository<Note, String>, NoteDocumentCudRepository {
     /**
      * 원문 쿼리 (Mongo shell):<br>
      * <pre>{@code

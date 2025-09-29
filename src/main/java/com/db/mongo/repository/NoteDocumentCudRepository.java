@@ -1,0 +1,23 @@
+package com.db.mongo.repository;
+
+public interface NoteDocumentCudRepository {
+    /**
+     * 원문 쿼리 (Mongo shell):<br>
+     * <pre>{@code
+     * db.notes.updateOne(
+     *   { _id: ObjectId(<id>) },
+     *   { $addToSet: { tags: <tag> } }
+     * )
+     * }</pre>
+     * 설명:<br>
+     * - 조건: _id == &lt;id&gt;<br>
+     * - 연산: tags 배열에 &lt;tag&gt;가 없으면 추가, 이미 있으면 무시(변경 없음)<br>
+     * - 반환: 수정된 문서 수(modifiedCount). 추가됨=1, 이미 존재=0<br>
+     * - 예외: 대상 문서가 존재하지 않는 경우 구현체에서 {@link IllegalArgumentException} 발생(정책에 따라 변경 가능)
+     *
+     * @param id  대상 문서의 식별자(ObjectId 문자열 또는 일반 문자열)
+     * @param tag 추가할 태그(공백 불가)
+     * @return 수정된 문서 수(modifiedCount). 추가됨=1, 이미 존재=0
+     */
+    long addTagIfAbsent(String id, String tag);
+}
