@@ -18,6 +18,21 @@ public class NoteDocumentCudRepositoryImpl implements NoteDocumentCudRepository 
     private final MongoTemplate mongoTemplate;
 
     @Override
+    public long removeTag(String id, String tag) {
+        if (!StringUtils.hasText(tag)) {
+            throw new IllegalArgumentException("tag must not be blank.");
+        }
+        Criteria criteria = buildIdCriteria(id);
+        Query query = new Query(criteria);
+        Update update = new Update().pull("tags", tag);
+        UpdateResult updateResult = mongoTemplate.updateFirst(query, update, Note.class);
+        if (updateResult.getMatchedCount() == 0) {
+            throw new IllegalArgumentException("Note Collection not found by id : " + id);
+        }
+        return updateResult.getModifiedCount();
+    }
+
+    @Override
     public long addTagIfAbsent(String id, String tag) {
         if (!StringUtils.hasText(tag)) {
             throw new IllegalArgumentException("tag must not be blank.");

@@ -6,6 +6,22 @@ public interface NoteDocumentCudRepository {
      * <pre>{@code
      * db.notes.updateOne(
      *   { _id: ObjectId(<id>) },
+     *   { $pull: { tags: <tag> } }
+     * )
+     * }</pre>
+     * 설명:<br>
+     * - 조건: _id == &lt;id&gt;<br>
+     * - 연산: tags 배열에서 &lt;tag&gt; 제거(없으면 변경 없음)<br>
+     * - 반환: 수정된 문서 수(modifiedCount). 제거됨=1, 대상 없음=0<br>
+     * - 예외: 대상 문서가 없으면 IllegalArgumentException
+     */
+    long removeTag(String id, String tag);
+
+    /**
+     * 원문 쿼리 (Mongo shell):<br>
+     * <pre>{@code
+     * db.notes.updateOne(
+     *   { _id: ObjectId(<id>) },
      *   { $addToSet: { tags: <tag> } }
      * )
      * }</pre>
