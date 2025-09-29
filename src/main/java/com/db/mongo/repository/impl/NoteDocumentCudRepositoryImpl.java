@@ -18,6 +18,29 @@ public class NoteDocumentCudRepositoryImpl implements NoteDocumentCudRepository 
     private final MongoTemplate mongoTemplate;
 
     @Override
+    public long archiveAttachmentsLargerThan(String id, long minSizeBytes) {
+        if (minSizeBytes < 0) {
+            throw new IllegalArgumentException("Invalid mis size bytes");
+        }
+
+        Criteria criteria = buildIdCriteria(id);
+
+        Query query = new Query(criteria);
+
+        Criteria criteria1 = Criteria.where("elem.size").gte(minSizeBytes).and("elem.archived").is(false);
+        Update update = new Update()
+                .set("attachments.$[elem].archived", true)
+                .filterArray(criteria1);
+
+        UpdateResult updateResult = mongoTemplate.updateFirst(query, update, Note.class);
+
+        if (updateResult.getMatchedCount() == 0) {
+            throw new IllegalArgumentException("Note Collection not found by id : " + id);
+        }
+        return updateResult.getModifiedCount();
+    }
+
+    @Override
     public long removeTag(String id, String tag) {
         if (!StringUtils.hasText(tag)) {
             throw new IllegalArgumentException("tag must not be blank.");

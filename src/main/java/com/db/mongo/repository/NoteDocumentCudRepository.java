@@ -6,6 +6,31 @@ public interface NoteDocumentCudRepository {
      * <pre>{@code
      * db.notes.updateOne(
      *   { _id: ObjectId(<id>) },
+     *   { $set: { "attachments.$[elem].archived": true } },
+     *   {
+     *     arrayFilters: [
+     *       { "elem.size": { $gte: <minSizeBytes> }, "elem.archived": { $ne: true } }
+     *     ]
+     *   }
+     * )
+     * }</pre>
+     * 설명:<br>
+     * - 조건: _id == &lt;id&gt;<br>
+     * - 연산: attachments 배열에서 size ≥ &lt;minSizeBytes&gt; 이고 archived != true 인 요소만 archived=true 로 설정(여러 요소 일괄)<br>
+     * - 반환: 수정된 문서 수(modifiedCount). 하나라도 변경되면 1, 변경 없음이면 0<br>
+     * - 예외: 대상 문서가 없으면 IllegalArgumentException<br>
+     *
+     * @param id           ObjectId 문자열 또는 일반 문자열 _id
+     * @param minSizeBytes 임계 바이트 크기(이상)
+     * @return modifiedCount (변경됨=1, 변경 없음=0)
+     */
+    long archiveAttachmentsLargerThan(String id, long minSizeBytes);
+
+    /**
+     * 원문 쿼리 (Mongo shell):<br>
+     * <pre>{@code
+     * db.notes.updateOne(
+     *   { _id: ObjectId(<id>) },
      *   { $pull: { tags: <tag> } }
      * )
      * }</pre>
