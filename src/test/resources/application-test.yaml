@@ -4,3 +4,10 @@ spring:
       database: learning_test
       auto-index-creation: true
 de.flapdoodle.mongodb.embedded.version: 7.0.12
+# src/test/resources/application-test.yml
+logging:
+  level:
+    org.springframework.data.mongodb.core.MongoTemplate: DEBUG
+    org.mongodb.driver.protocol.command: TRACE
+    org.mongodb.driver.connection: INFO
+    org.mongodb.driver.cluster: INFO
