@@ -2,4 +2,5 @@ spring:
   data:
     mongodb:
       database: learning_test
+      auto-index-creation: true
 de.flapdoodle.mongodb.embedded.version: 7.0.12

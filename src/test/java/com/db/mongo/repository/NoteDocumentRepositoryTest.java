@@ -19,6 +19,7 @@ import org.springframework.test.context.ActiveProfiles;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.IntStream;
@@ -35,7 +36,7 @@ class NoteDocumentRepositoryTest {
 
     @BeforeEach
     void clean() {
-        mongoTemplate.dropCollection("notes");
+        noteDocumentRepository.deleteAll();
     }
 
     private void insertFiveNotesWithIncreasingCreatedAt(Instant base) {
@@ -48,6 +49,34 @@ class NoteDocumentRepositoryTest {
                 )
                 .toList();
         mongoTemplate.getCollection("notes").insertMany(docs);
+    }
+
+    @Nested
+    @DisplayName("복합 인덱스 {tags:1, created_at:-1}")
+    class CompoundIndex {
+
+        @Test
+        @DisplayName("성공 케이스 : 애플리케이션 시작 시 인덱스 자동 생성")
+        void index_is_created_on_startup() {
+            // given
+            Instant base = Instant.parse("2024-01-01T00:00:00Z");
+            insertFiveNotesWithIncreasingCreatedAt(base);
+
+            // then: 인덱스 목록에 우리가 선언한 인덱스가 있는지 확인
+            List<Document> indexes = mongoTemplate.getCollection("notes")
+                    .listIndexes()
+                    .into(new ArrayList<>());
+
+            // 이름과 키 구성 검증
+            Document found = indexes.stream()
+                    .filter(doc -> "idx_tags_createdAt".equals(doc.getString("name")))
+                    .findFirst().orElse(null);
+
+            assertThat(found).as("idx_tags_createdAt 존재 확인").isNotNull();
+            Document key = (Document) found.get("key");
+            assertThat(key.get("tags")).isEqualTo(1);
+            assertThat(key.get("created_at")).isEqualTo(-1);
+        }
     }
 
     @Nested
