@@ -32,14 +32,6 @@ public class NodeDocumentSearchRepositoryImpl implements NodeDocumentSearchRepos
             throw new IllegalArgumentException("Invalid parameter");
         }
 
-        // TODO 2) TextCriteria + TextQuery 구성
-        //  - TextCriteria.forDefaultLanguage().matching(q)
-        //  - TextQuery.queryText(criteria)
-        //      .sortByScore()                  // score 내림차순
-        //      .setScoreFieldName("score")     // score를 결과에 포함
-        //  - created_at ≥ since 조건 추가: query.addCriteria(Criteria.where("created_at").gte(since))
-        //  - fields: _id, title, created_at 포함 (query.fields().include(...))
-        //  - with(pageable)
         TextCriteria textSearchCriteria = TextCriteria.forDefaultLanguage().matching(q);
         Criteria createdAtCriteria = Criteria.where("created_at").gte(since);
         TextQuery textQuery = (TextQuery) TextQuery.queryText(textSearchCriteria)
