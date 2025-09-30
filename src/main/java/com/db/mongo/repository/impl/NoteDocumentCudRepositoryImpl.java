@@ -11,9 +11,13 @@ import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Repository;
+import org.springframework.util.ObjectUtils;
 import org.springframework.util.StringUtils;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import static org.springframework.data.mongodb.core.query.Query.query;
@@ -37,9 +41,9 @@ public class NoteDocumentCudRepositoryImpl implements NoteDocumentCudRepository 
         // TODO 3) Update ($setOnInsert...)
         Update update = new Update();
         update.setOnInsert("title", title);
-        update.setOnInsert("content", content);
-        update.setOnInsert("tags", tags);
-        update.setOnInsert("created_at", LocalDateTime.now());
+        update.setOnInsert("content", StringUtils.hasText(content) ? content : "");
+        update.setOnInsert("tags", ObjectUtils.isEmpty(tags) ? new ArrayList<>() : tags);
+        update.setOnInsert("created_at", Date.from(Instant.now()));
 
         // TODO 4) Options: upsert(true), returnNew(true)
         FindAndModifyOptions findAndModifyOptions = FindAndModifyOptions.options().returnNew(true).upsert(true);
