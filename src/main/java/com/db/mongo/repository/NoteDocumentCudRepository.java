@@ -1,6 +1,39 @@
 package com.db.mongo.repository;
 
+import com.db.mongo.document.Note;
+
+import java.util.List;
+
 public interface NoteDocumentCudRepository {
+    /**
+     * 원문 쿼리 (Mongo shell):<br>
+     * <pre>{@code
+     * db.notes.findAndModify({
+     *   query:  { title: <title> },
+     *   update: {
+     *     $setOnInsert: {
+     *       title: <title>,
+     *       content: <content>,
+     *       tags: <tags>,
+     *       created_at: <now>
+     *     }
+     *   },
+     *   new: true,
+     *   upsert: true
+     * })
+     * }</pre>
+     * 설명:<br>
+     * - 존재하면: 변경 없이 기존 문서를 반환<br>
+     * - 없으면: $setOnInsert 로 새 문서를 생성(초기 필드 설정) 후 그 문서를 반환<br>
+     * - 반환: upsert 결과 문서(기존 or 신규)
+     *
+     * @param title   고유 타이틀(공백 불가)
+     * @param content 초기 본문(신규 시에만 반영)
+     * @param tags    초기 태그(신규 시에만 반영)
+     * @return upsert 결과 문서
+     */
+    Note upsertIfAbsentByTitle(String title, String content, List<String> tags);
+
     /**
      * 원문 쿼리 (Mongo shell):<br>
      * <pre>{@code

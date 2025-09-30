@@ -5,6 +5,7 @@ import com.db.mongo.repository.NoteDocumentCudRepository;
 import com.mongodb.client.result.UpdateResult;
 import lombok.RequiredArgsConstructor;
 import org.bson.types.ObjectId;
+import org.springframework.data.mongodb.core.FindAndModifyOptions;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
@@ -12,10 +13,40 @@ import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Repository;
 import org.springframework.util.StringUtils;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
+import static org.springframework.data.mongodb.core.query.Query.query;
+
 @Repository
 @RequiredArgsConstructor
 public class NoteDocumentCudRepositoryImpl implements NoteDocumentCudRepository {
     private final MongoTemplate mongoTemplate;
+
+    @Override
+    public Note upsertIfAbsentByTitle(String title, String content, List<String> tags) {
+        // TODO 1) 파라미터 검증: title 공백 금지 (content/tags는 null 허용 가능)
+        if (!StringUtils.hasText(title)) {
+            throw new IllegalArgumentException("Invalid parameter");
+        }
+
+        // TODO 2) Query: { title: <title> }
+        Criteria titleCriteria = Criteria.where("title").is(title);
+        Query query = query(titleCriteria);
+
+        // TODO 3) Update ($setOnInsert...)
+        Update update = new Update();
+        update.setOnInsert("title", title);
+        update.setOnInsert("content", content);
+        update.setOnInsert("tags", tags);
+        update.setOnInsert("created_at", LocalDateTime.now());
+
+        // TODO 4) Options: upsert(true), returnNew(true)
+        FindAndModifyOptions findAndModifyOptions = FindAndModifyOptions.options().returnNew(true).upsert(true);
+
+        // TODO 5) 실행 및 반환
+        return mongoTemplate.findAndModify(query, update, findAndModifyOptions, Note.class);
+    }
 
     @Override
     public long archiveAttachmentsLargerThan(String id, long minSizeBytes) {
