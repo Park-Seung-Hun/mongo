@@ -1,5 +1,6 @@
 package com.db.mongo.repository.impl;
 
+import com.db.mongo.projection.MonthlyCount;
 import com.db.mongo.projection.TagCount;
 import com.db.mongo.repository.NoteDocumentAggRepository;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +26,46 @@ public class NoteDocumentAggRepositoryImpl implements NoteDocumentAggRepository 
     // TODO 2025. 9. 29. : Interface 매핑을 위한 Proxy Projection Factory를 사용하지 않고 DTO를 이용해 매핑해도 된다.
     private final SpelAwareProxyProjectionFactory proxyProjectionFactory = new SpelAwareProxyProjectionFactory();
 
+
+    @Override
+    public List<MonthlyCount> monthlyCountByKst(Instant from, Instant to) {
+        if (ObjectUtils.isEmpty(from) || ObjectUtils.isEmpty(to) || from.isAfter(to)) {
+            throw new IllegalArgumentException("Invalid parameter");
+        }
+        DateOperators.Timezone timezone = DateOperators.Timezone.valueOf("Asia/Seoul");
+
+        MatchOperation matchOperation = match(where("created_at").gte(from).lte(to));
+        AddFieldsOperation addFieldsOperation = addFields().addField("month").withValueOf(DateOperators.DateTrunc.truncateValueOf("created_at").to("month").withTimezone(timezone)).build();
+        // raw document로 작성하는 방법
+//        AggregationOperation addFieldsOperation = ctx -> new Document("$addFields",
+//                new Document("month",
+//                        new Document("$dateTrunc",
+//                                new Document("date", "$created_at")
+//                                        .append("unit", "month")
+//                                        .append("timezone", "Asia/Seoul")
+//                        )
+//                )
+//        );
+        GroupOperation groupOperation = group("month").count().as("count");
+        ProjectionOperation projectionOperation = project("count")
+                .and(DateOperators.DateToString.dateOf("_id")
+                        .toString("%Y-%m")
+                        .withTimezone(timezone)).as("month");
+        SortOperation sortOperation = sort(Sort.by(Sort.Order.asc("month")));
+        Aggregation aggregation = newAggregation(
+                matchOperation,
+                addFieldsOperation,
+                groupOperation,
+                projectionOperation,
+                sortOperation
+        );
+
+        AggregationResults<Document> notes = mongoTemplate.aggregate(aggregation, "notes", Document.class);
+        List<Document> mappedResults = notes.getMappedResults();
+        return mappedResults.stream()
+                .map(doc -> proxyProjectionFactory.createProjection(MonthlyCount.class, doc))
+                .toList();
+    }
 
     @Override
     public List<TagCount> topTagsSince(Instant since, int limit) {
