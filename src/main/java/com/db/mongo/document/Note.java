@@ -3,6 +3,7 @@ package com.db.mongo.document;
 import lombok.Getter;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.CompoundIndex;
+import org.springframework.data.mongodb.core.index.TextIndexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 
@@ -32,7 +33,9 @@ import java.util.List;
 public class Note {
     @Id
     private String id;
+    @TextIndexed(weight = 2.0f)
     private String title;
+    @TextIndexed()
     private String content;
     private List<String> tags;
     @Field("created_at")
