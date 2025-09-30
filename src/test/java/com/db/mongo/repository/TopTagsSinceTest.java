@@ -13,17 +13,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class TopTagsSinceTest extends NoteDocumentCudRepositoryTest {
-
-    private void insert(String title, List<String> tags, Instant createdAt) {
-        mongoTemplate.getCollection("notes").insertOne(
-                new Document()
-                        .append("title", title)
-                        .append("content", "c")
-                        .append("tags", tags)
-                        .append("created_at", java.util.Date.from(createdAt))
-        );
-    }
-
     @Nested
     @DisplayName("기본 동작")
     class Basic {

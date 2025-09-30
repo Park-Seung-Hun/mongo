@@ -19,16 +19,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class SearchTextSinceTest extends NoteDocumentCudRepositoryTest {
 
-    private void insert(String title, String content, List<String> tags, Instant createdAt) {
-        mongoTemplate.getCollection("notes").insertOne(
-                new Document()
-                        .append("title", title)
-                        .append("content", content)
-                        .append("tags", tags)
-                        .append("created_at", Date.from(createdAt))
-        );
-    }
-
     @Nested
     @DisplayName("기본 동작")
     class Basic {

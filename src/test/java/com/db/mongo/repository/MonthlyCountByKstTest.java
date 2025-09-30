@@ -1,29 +1,17 @@
 package com.db.mongo.repository;
 
 import com.db.mongo.projection.MonthlyCount;
-import org.bson.Document;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
-import java.util.Date;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class MonthlyCountByKstTest extends NoteDocumentCudRepositoryTest {
-    private void insert(String title, java.util.List<String> tags, Instant createdAt) {
-        mongoTemplate.getCollection("notes").insertOne(
-                new Document()
-                        .append("title", title)
-                        .append("content", "c")
-                        .append("tags", tags)
-                        .append("created_at", Date.from(createdAt))
-        );
-    }
-
     @Nested
     @DisplayName("기본 동작")
     class Basic {
